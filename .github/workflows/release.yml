@@ -33,13 +33,12 @@ jobs:
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: rui314/setup-mold@994fdadcbca47d3bda98b229de2e82f050bd4bdf #v1
       - name: Update Rust
         run: rustup update
       - name: Install cargo auditable
-        uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
         with:
-          tool: cargo-auditable
+          tool: cargo-auditable,mold
       - name: Install musl
         if: matrix.platform.os == 'linux'
         run: |
@@ -83,13 +82,12 @@ jobs:
         with:
           egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: rui314/setup-mold@994fdadcbca47d3bda98b229de2e82f050bd4bdf #v1
       - name: Update Rust
         run: rustup update
       - name: Install cargo audit & auditable
-        uses: taiki-e/install-action@22bcfa50df7492e061fabef284e558f934ac863e # v2.91.9
+        uses: taiki-e/install-action@72c3ce8c13229c05980c8b8d810f42bc12148908 # v2.91.12
         with:
-          tool: cargo-audit,cargo-auditable
+          tool: cargo-audit,cargo-auditable,mold
       - name: cargo test
         run: |
           cargo test --all-features
@@ -106,10 +104,38 @@ jobs:
           ./hello-world${{ matrix.platform.ext }}
           cargo audit bin ./hello-world${{ matrix.platform.ext }}
 
+  freebsd:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: cpa.sh {0}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Start FreeBSD VM
+        uses: cross-platform-actions/action@30cde56b87a128507bebea9531205087890ee360 # v1.8.0
+        with:
+          operating_system: freebsd
+          version: '15.1'
+          cpu_count: 2
+      - name: Install Rust
+        run: |
+          sudo pkg update -f
+          sudo pkg install -y rust
+      - name: Test
+        run: |
+          cargo test --all-features
+          cargo test --release
+
   release:
     if: startsWith(github.ref, 'refs/tags/') && github.event_name == 'push'
     name: GitHub Release
-    needs: [ build, test ]
+    needs: [ build, test, freebsd ]
     runs-on: ubuntu-latest
     permissions:
       id-token: write
