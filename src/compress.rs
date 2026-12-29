@@ -120,7 +120,7 @@ pub fn compress(algorithm: Algorithm, data: &[u8], level: u8) -> Result<Vec<u8>>
         }
         Algorithm::Lz4 => {
             // Prepends the uncompressed length so decode needs no external hint.
-            Ok(lz4_flex::compress_prepend_size(data))
+            Ok(lz4_flex::block::compress_prepend_size(data))
         }
         #[cfg(feature = "xz")]
         Algorithm::Xz => {
@@ -150,7 +150,7 @@ pub fn decompress(algorithm: Algorithm, data: &[u8], original_len: usize) -> Res
             zstd::stream::copy_decode(data, &mut out)?;
             Ok(out)
         }
-        Algorithm::Lz4 => lz4_flex::decompress_size_prepended(data)
+        Algorithm::Lz4 => lz4_flex::block::decompress_size_prepended(data)
             .map_err(|e| anyhow::anyhow!("lz4 decompression failed: {e}")),
         #[cfg(feature = "xz")]
         Algorithm::Xz => {

@@ -37,11 +37,11 @@ anyhow = "1.0"
 bytecount = { version = "0.6.9", features = ["runtime-dispatch-simd"] }
 bzip2 = { version = "0.6.1", optional = true }
 clap = { version = "4.6", default-features = false, features = ["derive", "help", "std"] }
-crc32fast = "1.5.1"
-lz4_flex = "0.14.0"
+crc32fast = { version = "1.5.6", default-features = false }
+lz4_flex = { version = "1.0.1", features = ["std"], default-features = false }
 object = { version = "0.41.0", default-features = false, features = ["read", "std"] }
 xz2 = { version = "0.1.7", features = ["static"], optional = true }
-zstd = "0.14.0"
+zstd = { version = "0.14.0", default-features = false }
 
 [profile.release]
 codegen-units = 1
